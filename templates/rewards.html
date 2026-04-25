@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Rewards - SmileSphere{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="fas fa-gift me-2"></i>Rewards</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-coins fa-2x text-warning"></i>
+                        </div>
+                        <div>
+                            {% if current_user.is_authenticated %}
+                            <h5 class="alert-heading mb-1">Your Smile Coin Balance: {{ current_user.smile_coins }}</h5>
+                            <p class="mb-0">Upload more smiling photos to earn additional Smile Coins!</p>
+                            {% else %}
+                            <h5 class="alert-heading mb-1">Login to View Your Smile Coin Balance</h5>
+                            <p class="mb-0">Upload smiling photos to earn Smile Coins and redeem rewards!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if rewards %}
+                <div class="row g-4">
+                    {% for reward in rewards %}
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            {% if reward.image %}
+                            <img src="{{ url_for('static', filename='images/' + reward.image) }}" 
+                                 class="card-img-top" alt="{{ reward.name }}">
+                            {% else %}
+                            <div class="card-img-top bg-light text-center py-5">
+                                <i class="fas fa-gift fa-4x text-primary"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="card-title mb-0">{{ reward.name }}</h5>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-coins me-1"></i>{{ reward.cost }}
+                                    </span>
+                                </div>
+                                <p class="card-text">{{ reward.description }}</p>
+                                {% if current_user.is_authenticated %}
+                                <form method="POST" action="{{ url_for('redeem_reward', reward_id=reward.id) }}">
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary" 
+                                                {% if current_user.smile_coins < reward.cost %}disabled{% endif %}>
+                                            <i class="fas fa-exchange-alt me-2"></i>Redeem
+                                        </button>
+                                    </div>
+                                    {% if current_user.smile_coins < reward.cost %}
+                                    <small class="text-danger d-block text-center mt-2">
+                                        You need {{ reward.cost - current_user.smile_coins }} more Smile Coins
+                                    </small>
+                                    {% endif %}
+                                </form>
+                                {% else %}
+                                <div class="d-grid">
+                                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Login to Redeem
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-gift fa-4x text-muted mb-3"></i>
+                    <h4>No Rewards Available</h4>
+                    <p class="text-muted">Check back soon for exciting rewards!</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-info-circle me-2"></i>New rewards are added regularly</span>
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>Earn More Smile Coins
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
